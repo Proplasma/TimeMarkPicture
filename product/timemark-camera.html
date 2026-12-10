@@ -1,0 +1,3502 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TimeMark Camera</title>
+  <style>
+:root {
+  --bg-black: #000000;
+  --bg-surface: #141416;
+  --bg-elevated: #1f1f24;
+  --bg-input: #2a2a32;
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --accent: #3b82f6;
+  --accent-samsung: #007aff;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --border: rgba(255, 255, 255, 0.12);
+  --sb-height: 28px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SamsungOne", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-black);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-width: 100vw;
+  background: var(--bg-black);
+  overflow: hidden;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: var(--accent-samsung);
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: var(--bg-input);
+  color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-danger-outline {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  border-radius: 20px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.toast {
+  position: fixed;
+  bottom: 130px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(28, 28, 32, 0.92);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  z-index: 999;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+  </style>
+  <style>
+.oneui-statusbar {
+  position: relative;
+  z-index: 50;
+  flex-shrink: 0;
+  height: var(--sb-height);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #000000;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.sb-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sb-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 4px 6px 4px 0;
+  cursor: default;
+  touch-action: manipulation;
+}
+
+.sb-notif-area {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  opacity: 0.9;
+}
+
+.sb-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sb-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 15px;
+}
+
+.sb-net-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-right: 1px;
+}
+
+/* Samsung One UI 8.0 / 8.5 Pill Battery */
+.sb-battery-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 15px;
+  padding: 0 5px;
+  border-radius: 7.5px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-battery-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-radius: 7.5px 0 0 7.5px;
+  transition: width 0.3s ease;
+}
+
+.sb-battery-pill.is-full .sb-battery-fill {
+  border-radius: 7.5px;
+}
+
+.sb-battery-pill.is-charging .sb-battery-fill {
+  background: #4ade80;
+}
+
+.sb-battery-pill.is-low .sb-battery-fill {
+  background: #ef4444;
+}
+
+.sb-battery-text {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5px;
+  color: #ffffff;
+  mix-blend-mode: difference;
+  line-height: 1;
+}
+
+.sb-bolt {
+  width: 8px;
+  height: 10px;
+  fill: currentColor;
+}
+
+  </style>
+  <style>
+.camera-topbar {
+  flex-shrink: 0;
+  height: 46px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 20;
+}
+
+.icon-btn {
+  position: relative;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.icon-btn.active {
+  color: #facc15;
+}
+
+.icon-btn:active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.text-pill-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-badge {
+  position: absolute;
+  bottom: 2px;
+  right: 1px;
+  background: #facc15;
+  color: #000;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 3px;
+  border-radius: 6px;
+  line-height: 1.1;
+}
+
+.camera-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  overflow: hidden;
+}
+
+.viewfinder-frame {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  aspect-ratio: 3 / 4;
+  background: #0b0b0e;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camera-stage.ratio-3-4 .viewfinder-frame {
+  aspect-ratio: 3 / 4;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+}
+
+.camera-stage.ratio-9-16 .viewfinder-frame {
+  aspect-ratio: 9 / 16;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+}
+
+.camera-stage.ratio-1-1 .viewfinder-frame {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+}
+
+.camera-stage.ratio-full .viewfinder-frame {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+#camera-video,
+.imported-photo-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.imported-photo-preview {
+  object-fit: contain;
+  background: #000;
+}
+
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.grid-overlay span {
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.grid-overlay span:nth-child(3n) {
+  border-right: none;
+}
+
+.grid-overlay span:nth-child(n + 7) {
+  border-bottom: none;
+}
+
+.timer-countdown {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 72px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+  z-index: 25;
+  pointer-events: none;
+}
+
+.shutter-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+  transition: opacity 0.12s ease-out;
+}
+
+.shutter-flash.active {
+  opacity: 0.85;
+}
+
+.camera-fallback {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 12, 16, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 22;
+}
+
+.fallback-card {
+  max-width: 320px;
+  text-align: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.fallback-card p {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.fallback-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Bottom Controls */
+.camera-bottom {
+  flex-shrink: 0;
+  background: rgba(0, 0, 0, 0.92);
+  padding: 8px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 20;
+}
+
+.zoom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.zoom-chip {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  min-width: 32px;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.zoom-chip.active {
+  background: #facc15;
+  color: #000;
+}
+
+.zoom-slider {
+  width: 90px;
+  accent-color: #facc15;
+  height: 4px;
+}
+
+.mode-strip {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.mode-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.mode-tab.active {
+  color: #facc15;
+  border-bottom: 2px solid #facc15;
+}
+
+.shutter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 12px;
+}
+
+.gallery-btn,
+.switch-cam-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+}
+
+.gallery-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shutter-btn {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 4px solid #ffffff;
+  background: transparent;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.shutter-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.1s ease;
+}
+
+.shutter-btn:active .shutter-inner {
+  transform: scale(0.88);
+}
+
+  </style>
+  <style>
+.watermark-overlay {
+  position: absolute;
+  z-index: 12;
+  max-width: calc(100% - 20px);
+  pointer-events: none;
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.watermark-overlay.pos-bl { left: 10px; bottom: 10px; }
+.watermark-overlay.pos-br { right: 10px; bottom: 10px; }
+.watermark-overlay.pos-tl { left: 10px; top: 10px; }
+.watermark-overlay.pos-tr { right: 10px; top: 10px; }
+
+.wm-box {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  border-radius: 10px;
+  padding: 8px 10px;
+  backdrop-filter: blur(6px);
+}
+
+.watermark-overlay.tpl-classic .wm-box {
+  background: transparent !important;
+  backdrop-filter: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.9);
+  padding: 4px 6px;
+}
+
+.watermark-overlay.tpl-field .wm-box {
+  border-left: 3.5px solid #facc15;
+  border-radius: 4px 10px 10px 4px;
+}
+
+.watermark-overlay.tpl-minimal .wm-box {
+  border-radius: 6px;
+  padding: 6px 9px;
+}
+
+.wm-map-slot {
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #18202c;
+}
+
+.wm-map-slot canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wm-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 2px;
+}
+
+.wm-header-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wm-logo {
+  height: 18px;
+  width: auto;
+  max-width: 56px;
+  object-fit: contain;
+  border-radius: 3px;
+}
+
+.wm-project {
+  font-weight: 700;
+  color: #facc15;
+  font-size: 1em;
+}
+
+.wm-time {
+  font-size: 1.25em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.wm-coords {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  opacity: 0.95;
+}
+
+.wm-meta {
+  font-size: 0.88em;
+  opacity: 0.88;
+}
+
+.wm-address {
+  font-size: 0.92em;
+  opacity: 0.96;
+  word-break: break-word;
+  max-width: 240px;
+}
+
+.wm-note {
+  font-size: 0.9em;
+  color: #fde68a;
+  font-style: italic;
+}
+
+  </style>
+  <style>
+.bottom-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.sheet-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+  max-height: 82dvh;
+  background: var(--bg-surface);
+  border-radius: 24px 24px 0 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sheet-content.sheet-tall {
+  max-height: 88dvh;
+}
+
+.sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.25);
+  margin: 10px auto 4px;
+  flex-shrink: 0;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sheet-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.sheet-close {
+  background: transparent;
+  border: none;
+  color: var(--accent-samsung);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.sheet-body {
+  padding: 14px 18px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.flex-1 {
+  flex: 1;
+  min-width: 0;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="datetime-local"],
+select {
+  width: 100%;
+  background: var(--bg-input);
+  color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 13.5px;
+  outline: none;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-samsung);
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chip {
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip.active {
+  background: var(--accent-samsung);
+  color: #fff;
+  border-color: var(--accent-samsung);
+}
+
+.switch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-elevated);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.switch-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.switch-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-samsung);
+}
+
+.inline-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Hidden Menu Tabs */
+.hidden-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.htab {
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.htab.active {
+  background: var(--accent-samsung);
+  color: #fff;
+}
+
+.section-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.section-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.preset-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg-input);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.preset-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.preset-name {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.preset-sub {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Gallery Grid */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.gallery-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.gallery-card img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-card-footer {
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.gallery-card-time {
+  font-size: 11px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 36px 12px;
+  font-size: 13.5px;
+}
+
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Samsung One UI 8.0 / 8.5 Pinned Status Bar -->
+    <header id="oneui-statusbar" class="oneui-statusbar" role="banner">
+      <div class="sb-left">
+        <span id="sb-clock" class="sb-clock" aria-label="Time">12:00</span>
+        <span id="sb-notif-area" class="sb-notif-area"></span>
+      </div>
+      <div class="sb-right" id="sb-icons">
+        <!-- Rendered dynamically by statusbar.js -->
+      </div>
+    </header>
+
+    <!-- Top Quick Controls (Samsung Camera style) -->
+    <nav class="camera-topbar" aria-label="Cài đặt nhanh">
+      <button id="btn-flash" class="icon-btn" type="button" title="Đèn Flash" aria-label="Đèn Flash">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          <line id="flash-slash" x1="4" y1="4" x2="20" y2="20" stroke-width="2.2"></line>
+        </svg>
+      </button>
+      <button id="btn-timer" class="icon-btn badge-btn" type="button" title="Hẹn giờ" aria-label="Hẹn giờ">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="8"></circle>
+          <path d="M12 9v4l2 2"></path>
+          <path d="M5 3L2 6"></path>
+          <path d="M22 6l-3-3"></path>
+          <line x1="10" y1="2" x2="14" y2="2"></line>
+        </svg>
+        <span id="timer-badge" class="btn-badge hidden">3s</span>
+      </button>
+      <button id="btn-ratio" class="text-pill-btn" type="button" title="Tỷ lệ khung hình">3:4</button>
+      <button id="btn-grid" class="icon-btn" type="button" title="Lưới căn chỉnh" aria-label="Lưới">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+          <line x1="15" y1="3" x2="15" y2="21"></line>
+          <line x1="3" y1="9" x2="21" y2="9"></line>
+          <line x1="3" y1="15" x2="21" y2="15"></line>
+        </svg>
+      </button>
+      <button id="btn-wm-settings" class="icon-btn" type="button" title="Tùy chỉnh tem" aria-label="Tùy chỉnh tem">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Camera Viewfinder Stage -->
+    <main id="camera-stage" class="camera-stage ratio-3-4">
+      <div id="viewfinder-frame" class="viewfinder-frame">
+        <video id="camera-video" autoplay playsinline muted></video>
+        <img id="imported-photo-preview" class="imported-photo-preview hidden" alt="Ảnh đã chọn" />
+
+        <!-- 3x3 Rule of Thirds Grid -->
+        <div id="grid-overlay" class="grid-overlay hidden" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+
+        <!-- Countdown Overlay -->
+        <div id="timer-countdown" class="timer-countdown hidden" aria-live="assertive"></div>
+
+        <!-- Shutter Flash Effect -->
+        <div id="shutter-flash" class="shutter-flash"></div>
+
+        <!-- Camera Error / Insecure Context Fallback -->
+        <div id="camera-fallback" class="camera-fallback hidden">
+          <div class="fallback-card">
+            <p id="camera-fallback-msg">Không thể truy cập camera.</p>
+            <div class="fallback-actions">
+              <button id="btn-retry-cam" class="btn-primary" type="button">Thử lại Camera</button>
+              <button id="btn-fallback-import" class="btn-secondary" type="button">Chọn ảnh từ máy</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live WYSIWYG Watermark Overlay -->
+        <div id="watermark-overlay" class="watermark-overlay pos-bl tpl-card" aria-hidden="true"></div>
+      </div>
+    </main>
+
+    <!-- Bottom Camera Controls -->
+    <footer class="camera-bottom">
+      <div class="zoom-bar" id="zoom-bar">
+        <button class="zoom-chip active" data-zoom="1" type="button">1x</button>
+        <button class="zoom-chip" data-zoom="2" type="button">2x</button>
+        <button class="zoom-chip" data-zoom="4" type="button">4x</button>
+        <input id="zoom-slider" class="zoom-slider" type="range" min="1" max="5" step="0.1" value="1" aria-label="Thu phóng" />
+      </div>
+
+      <div class="mode-strip" role="tablist">
+        <button id="mode-camera" class="mode-tab active" type="button" role="tab">ẢNH</button>
+        <button id="mode-import" class="mode-tab hidden" type="button" role="tab">ĐÓNG DẤU ẢNH</button>
+      </div>
+
+      <div class="shutter-row">
+        <button id="btn-gallery" class="gallery-btn" type="button" title="Thư viện ảnh" aria-label="Thư viện ảnh">
+          <img id="gallery-thumb" class="hidden" alt="Ảnh gần nhất" />
+          <svg id="gallery-empty-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </button>
+
+        <button id="btn-shutter" class="shutter-btn" type="button" aria-label="Chụp ảnh">
+          <span class="shutter-inner"></span>
+        </button>
+
+        <button id="btn-switch-cam" class="switch-cam-btn" type="button" title="Đổi camera" aria-label="Đổi camera">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Hidden File Inputs -->
+    <input id="input-import-photo" type="file" accept="image/*" class="hidden" />
+    <input id="input-logo-file" type="file" accept="image/*" class="hidden" />
+
+    <!-- Public Watermark Settings Sheet -->
+    <div id="sheet-wm-settings" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-label="Tùy chỉnh tem TimeMark">
+      <div class="sheet-backdrop" data-close="sheet-wm-settings"></div>
+      <div class="sheet-content">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h2>Tùy chỉnh tem TimeMark</h2>
+          <button class="sheet-close" type="button" data-close="sheet-wm-settings">Xong</button>
+        </div>
+        <div class="sheet-body">
+          <div class="form-group">
+            <label>Mẫu tem</label>
+            <div class="chip-group" id="wm-template-chips">
+              <button type="button" class="chip" data-tpl="card">Thẻ mờ</button>
+              <button type="button" class="chip" data-tpl="classic">Cổ điển</button>
+              <button type="button" class="chip" data-tpl="field">Công trường</button>
+              <button type="button" class="chip" data-tpl="minimal">Tối giản</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Vị trí góc</label>
+            <div class="chip-group" id="wm-pos-chips">
+              <button type="button" class="chip" data-pos="bl">Dưới trái</button>
+              <button type="button" class="chip" data-pos="br">Dưới phải</button>
+              <button type="button" class="chip" data-pos="tl">Trên trái</button>
+              <button type="button" class="chip" data-pos="tr">Trên phải</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="wm-date-format">Định dạng ngày giờ</label>
+              <select id="wm-date-format">
+                <option value="DD/MM/YYYY HH:mm:ss">DD/MM/YYYY HH:mm:ss</option>
+                <option value="YYYY-MM-DD HH:mm:ss">YYYY-MM-DD HH:mm:ss</option>
+                <option value="DD/MM/YYYY HH:mm">DD/MM/YYYY HH:mm</option>
+                <option value="full_vn">Thứ, DD/MM/YYYY HH:mm:ss</option>
+              </select>
+            </div>
+            <div class="form-group flex-1">
+              <label for="wm-coord-format">Hệ tọa độ</label>
+              <select id="wm-coord-format">
+                <option value="decimal">Thập phân (10.7626)</option>
+                <option value="dms">Độ Phút Giây (DMS)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="switch-list">
+            <label class="switch-item">
+              <span>Hiển thị bản đồ mini</span>
+              <input id="wm-show-minimap" type="checkbox" />
+            </label>
+            <label class="switch-item">
+              <span>Hiển thị hướng la bàn</span>
+              <input id="wm-show-compass" type="checkbox" />
+            </label>
+            <label class="switch-item">
+              <span>Hiển thị độ cao &amp; sai số GPS</span>
+              <input id="wm-show-altitude" type="checkbox" />
+            </label>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="wm-font-scale">Cỡ chữ (<span id="wm-font-scale-val">1.0</span>x)</label>
+              <input id="wm-font-scale" type="range" min="0.8" max="1.4" step="0.05" />
+            </div>
+            <div class="form-group flex-1">
+              <label for="wm-bg-opacity">Độ mờ nền (<span id="wm-bg-opacity-val">55</span>%)</label>
+              <input id="wm-bg-opacity" type="range" min="0" max="0.9" step="0.05" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="wm-project-title">Tiêu đề / Dự án</label>
+            <input id="wm-project-title" type="text" placeholder="Ví dụ: Kiểm tra công trình A" maxlength="60" />
+          </div>
+
+          <div class="form-group">
+            <label for="wm-note">Ghi chú trên ảnh</label>
+            <input id="wm-note" type="text" placeholder="Nhập ghi chú ngắn..." maxlength="100" />
+          </div>
+
+          <div class="form-group">
+            <label>Logo trên tem</label>
+            <div class="inline-actions">
+              <button id="btn-upload-logo" type="button" class="btn-secondary">Chọn ảnh Logo</button>
+              <button id="btn-clear-logo" type="button" class="btn-danger-outline">Xóa Logo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Session Gallery Modal -->
+    <div id="modal-gallery" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-label="Thư viện ảnh phiên">
+      <div class="sheet-backdrop" data-close="modal-gallery"></div>
+      <div class="sheet-content sheet-tall">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h2>Ảnh đã chụp (<span id="gallery-count">0</span>)</h2>
+          <button class="sheet-close" type="button" data-close="modal-gallery">Đóng</button>
+        </div>
+        <div class="sheet-body">
+          <div id="gallery-grid" class="gallery-grid"></div>
+          <div id="gallery-empty" class="empty-state hidden">Chưa có ảnh nào trong phiên này.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secret 4-Tap Hidden Menu (Override + Presets + One UI 8 Status Bar) -->
+    <div id="sheet-hidden-menu" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-label="Cấu hình nâng cao">
+      <div class="sheet-backdrop" data-close="sheet-hidden-menu"></div>
+      <div class="sheet-content sheet-tall">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="hidden-tabs" role="tablist">
+            <button type="button" class="htab active" data-htab="override">Dữ liệu</button>
+            <button type="button" class="htab" data-htab="presets">Hồ sơ</button>
+            <button type="button" class="htab" data-htab="statusbar">One UI 8</button>
+          </div>
+          <button class="sheet-close" type="button" data-close="sheet-hidden-menu">Đóng</button>
+        </div>
+        <div class="sheet-body" id="hidden-menu-body">
+          <!-- Rendered by hidden-menu.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+(function (global) {
+  'use strict';
+
+  const STORAGE_KEY = 'timemark_app_state_v1';
+  const PRESETS_KEY = 'timemark_presets_v1';
+
+  const DEFAULT_STATE = {
+    camera: {
+      facingMode: 'environment',
+      ratio: '3:4',
+      zoom: 1,
+      flash: false,
+      timer: 0,
+      grid: false,
+      mode: 'camera' // 'camera' | 'import'
+    },
+    data: {
+      timeMode: 'auto', // 'auto' | 'manual_freeze' | 'manual_tick'
+      manualTimestamp: null,
+      manualBaseRealTime: null,
+      locationMode: 'auto', // 'auto' | 'manual'
+      manualLat: 10.762622,
+      manualLng: 106.660172,
+      manualAlt: 12,
+      addressMode: 'auto', // 'auto' | 'manual'
+      manualAddress: '',
+      headingMode: 'auto', // 'auto' | 'manual'
+      manualHeading: 0,
+      note: '',
+      projectTitle: ''
+    },
+    watermark: {
+      templateId: 'card', // 'card' | 'classic' | 'field' | 'minimal'
+      position: 'bl', // 'bl' | 'br' | 'tl' | 'tr'
+      dateFormat: 'DD/MM/YYYY HH:mm:ss',
+      coordFormat: 'decimal', // 'decimal' | 'dms'
+      showMiniMap: true,
+      showCompass: true,
+      showAltitude: true,
+      fontScale: 1.0,
+      bgOpacity: 0.55,
+      logoDataUrl: null
+    },
+    statusBar: {
+      syncTimeWithOverride: true,
+      useRealBattery: true,
+      fallbackBattery: 82,
+      forceCharging: false,
+      wifiEnabled: true,
+      wifiLevel: 4,
+      simCount: 1,
+      sim1Bars: 4,
+      sim2Bars: 3,
+      networkLabel: '5G',
+      showVibrateIcon: true
+    }
+  };
+
+  function clamp(num, min, max) {
+    const n = Number(num);
+    if (Number.isNaN(n)) return min;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function mergeDeep(target, source) {
+    const out = Object.assign({}, target);
+    if (!source || typeof source !== 'object') return out;
+    Object.keys(target).forEach(function (key) {
+      if (
+        target[key] &&
+        typeof target[key] === 'object' &&
+        !Array.isArray(target[key])
+      ) {
+        out[key] = mergeDeep(target[key], source[key]);
+      } else if (source[key] !== undefined) {
+        out[key] = source[key];
+      }
+    });
+    return out;
+  }
+
+  function validateState(s) {
+    if (!['auto', 'manual_freeze', 'manual_tick'].includes(s.data.timeMode)) {
+      s.data.timeMode = 'auto';
+    }
+    s.data.manualLat = clamp(s.data.manualLat, -90, 90);
+    s.data.manualLng = clamp(s.data.manualLng, -180, 180);
+    s.data.manualHeading = clamp(s.data.manualHeading, 0, 359);
+    s.watermark.fontScale = clamp(s.watermark.fontScale, 0.8, 1.4);
+    s.watermark.bgOpacity = clamp(s.watermark.bgOpacity, 0, 0.9);
+    s.statusBar.fallbackBattery = clamp(s.statusBar.fallbackBattery, 1, 100);
+    s.statusBar.wifiLevel = clamp(s.statusBar.wifiLevel, 1, 4);
+    s.statusBar.simCount = s.statusBar.simCount === 2 ? 2 : 1;
+    s.statusBar.sim1Bars = clamp(s.statusBar.sim1Bars, 0, 4);
+    s.statusBar.sim2Bars = clamp(s.statusBar.sim2Bars, 0, 4);
+    return s;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return validateState(mergeDeep(DEFAULT_STATE, {}));
+      return validateState(mergeDeep(DEFAULT_STATE, JSON.parse(raw)));
+    } catch (_) {
+      return validateState(mergeDeep(DEFAULT_STATE, {}));
+    }
+  }
+
+  let state = loadState();
+  const listeners = [];
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {
+      // Ignore quota errors
+    }
+  }
+
+  function notify(section) {
+    listeners.forEach(function (fn) {
+      try {
+        fn(state, section);
+      } catch (_) {}
+    });
+  }
+
+  function update(section, patch) {
+    if (!state[section]) return;
+    Object.assign(state[section], patch);
+    validateState(state);
+    saveState();
+    notify(section);
+  }
+
+  function subscribe(fn) {
+    listeners.push(fn);
+    return function () {
+      const idx = listeners.indexOf(fn);
+      if (idx >= 0) listeners.splice(idx, 1);
+    };
+  }
+
+  function getEffectiveDate() {
+    const d = state.data;
+    if (d.timeMode === 'manual_freeze' && d.manualTimestamp) {
+      return new Date(d.manualTimestamp);
+    }
+    if (d.timeMode === 'manual_tick' && d.manualTimestamp && d.manualBaseRealTime) {
+      const elapsed = Date.now() - d.manualBaseRealTime;
+      return new Date(d.manualTimestamp + elapsed);
+    }
+    return new Date();
+  }
+
+  function loadPresets() {
+    try {
+      const raw = localStorage.getItem(PRESETS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function savePresets(list) {
+    try {
+      localStorage.setItem(PRESETS_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  global.TimeMark = global.TimeMark || {};
+  global.TimeMark.State = {
+    get: function () {
+      return state;
+    },
+    update: update,
+    subscribe: subscribe,
+    getEffectiveDate: getEffectiveDate,
+    loadPresets: loadPresets,
+    savePresets: savePresets,
+    clamp: clamp
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  function pad(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function formatExifDate(date) {
+    return (
+      date.getFullYear() +
+      ':' + pad(date.getMonth() + 1) +
+      ':' + pad(date.getDate()) +
+      ' ' + pad(date.getHours()) +
+      ':' + pad(date.getMinutes()) +
+      ':' + pad(date.getSeconds())
+    );
+  }
+
+  function toDmsRationals(decimal) {
+    const abs = Math.abs(decimal);
+    const deg = Math.floor(abs);
+    const minFloat = (abs - deg) * 60;
+    const min = Math.floor(minFloat);
+    const sec = Math.round((minFloat - min) * 60 * 100);
+    return [
+      [deg, 1],
+      [min, 1],
+      [sec, 100]
+    ];
+  }
+
+  function buildExifSegment(meta) {
+    const date = meta.date || new Date();
+    const dateStr = formatExifDate(date);
+    const lat = Number(meta.lat) || 0;
+    const lng = Number(meta.lng) || 0;
+    const alt = meta.alt !== null && meta.alt !== undefined ? Number(meta.alt) : 0;
+
+    const bytes = [];
+    function pushU8(v) { bytes.push(v & 0xff); }
+    function pushU16LE(v) { bytes.push(v & 0xff, (v >> 8) & 0xff); }
+    function pushU32LE(v) {
+      bytes.push(v & 0xff, (v >> 8) & 0xff, (v >> 16) & 0xff, (v >> 24) & 0xff);
+    }
+    function setU32LE(idx, v) {
+      bytes[idx] = v & 0xff;
+      bytes[idx + 1] = (v >> 8) & 0xff;
+      bytes[idx + 2] = (v >> 16) & 0xff;
+      bytes[idx + 3] = (v >> 24) & 0xff;
+    }
+    function pushAscii(str) {
+      for (let i = 0; i < str.length; i++) pushU8(str.charCodeAt(i));
+      pushU8(0);
+    }
+
+    // TIFF Header (Little-Endian)
+    pushU8(0x49); pushU8(0x49); // "II"
+    pushU16LE(42);
+    pushU32LE(8); // Offset to IFD0
+
+    const pendingData = [];
+    function writeIfd(entries, nextIfdOffsetPos) {
+      const count = entries.length;
+      pushU16LE(count);
+      entries.forEach(function (e) {
+        pushU16LE(e.tag);
+        pushU16LE(e.type);
+        pushU32LE(e.count);
+        if (e.inline !== undefined) {
+          pushU32LE(e.inline);
+        } else {
+          const offsetPos = bytes.length;
+          pushU32LE(0);
+          pendingData.push({ offsetPos: offsetPos, writer: e.writer });
+        }
+      });
+      const nextPos = bytes.length;
+      pushU32LE(0);
+      if (nextIfdOffsetPos !== null) {
+        setU32LE(nextIfdOffsetPos, nextPos);
+      }
+      return nextPos;
+    }
+
+    function flushPending() {
+      while (pendingData.length) {
+        const item = pendingData.shift();
+        setU32LE(item.offsetPos, bytes.length);
+        item.writer();
+      }
+    }
+
+    // IFD0
+    const exifPtrEntryIdx = { pos: 0 };
+    const gpsPtrEntryIdx = { pos: 0 };
+
+    const ifd0Entries = [
+      { tag: 0x010f, type: 2, count: 8, writer: function () { pushAscii('samsung'); } },
+      { tag: 0x0110, type: 2, count: 7, writer: function () { pushAscii('Galaxy'); } },
+      { tag: 0x0112, type: 3, count: 1, inline: 1 }, // Orientation
+      { tag: 0x0131, type: 2, count: 16, writer: function () { pushAscii('TimeMark Camera'); } },
+      { tag: 0x0132, type: 2, count: dateStr.length + 1, writer: function () { pushAscii(dateStr); } },
+      { tag: 0x8769, type: 4, count: 1, inline: 0 }, // ExifIFD pointer
+      { tag: 0x8825, type: 4, count: 1, inline: 0 }  // GPSInfoIFD pointer
+    ];
+
+    writeIfd(ifd0Entries, null);
+    // Locate ExifIFD & GPSInfoIFD value positions in IFD0
+    // IFD0 starts at offset 8, 2 bytes count, each entry 12 bytes, value at +8
+    exifPtrEntryIdx.pos = 8 + 2 + 5 * 12 + 8;
+    gpsPtrEntryIdx.pos = 8 + 2 + 6 * 12 + 8;
+    flushPending();
+
+    // ExifIFD
+    setU32LE(exifPtrEntryIdx.pos, bytes.length);
+    writeIfd([
+      { tag: 0x9003, type: 2, count: dateStr.length + 1, writer: function () { pushAscii(dateStr); } },
+      { tag: 0x9004, type: 2, count: dateStr.length + 1, writer: function () { pushAscii(dateStr); } }
+    ], null);
+    flushPending();
+
+    // GPSInfoIFD
+    setU32LE(gpsPtrEntryIdx.pos, bytes.length);
+    const latRef = lat >= 0 ? 'N' : 'S';
+    const lngRef = lng >= 0 ? 'E' : 'W';
+    const latDms = toDmsRationals(lat);
+    const lngDms = toDmsRationals(lng);
+    const altRef = alt < 0 ? 1 : 0;
+    const altNum = Math.round(Math.abs(alt) * 10);
+    const utcDateStr =
+      date.getUTCFullYear() + ':' + pad(date.getUTCMonth() + 1) + ':' + pad(date.getUTCDate());
+
+    writeIfd([
+      { tag: 0x0000, type: 1, count: 4, inline: 0x00000302 }, // GPSVersionID 2.3.0.0
+      { tag: 0x0001, type: 2, count: 2, inline: latRef.charCodeAt(0) },
+      {
+        tag: 0x0002,
+        type: 5,
+        count: 3,
+        writer: function () {
+          latDms.forEach(function (r) { pushU32LE(r[0]); pushU32LE(r[1]); });
+        }
+      },
+      { tag: 0x0003, type: 2, count: 2, inline: lngRef.charCodeAt(0) },
+      {
+        tag: 0x0004,
+        type: 5,
+        count: 3,
+        writer: function () {
+          lngDms.forEach(function (r) { pushU32LE(r[0]); pushU32LE(r[1]); });
+        }
+      },
+      { tag: 0x0005, type: 1, count: 1, inline: altRef },
+      {
+        tag: 0x0006,
+        type: 5,
+        count: 1,
+        writer: function () { pushU32LE(altNum); pushU32LE(10); }
+      },
+      {
+        tag: 0x0007,
+        type: 5,
+        count: 3,
+        writer: function () {
+          pushU32LE(date.getUTCHours()); pushU32LE(1);
+          pushU32LE(date.getUTCMinutes()); pushU32LE(1);
+          pushU32LE(date.getUTCSeconds()); pushU32LE(1);
+        }
+      },
+      {
+        tag: 0x001d,
+        type: 2,
+        count: utcDateStr.length + 1,
+        writer: function () { pushAscii(utcDateStr); }
+      }
+    ], null);
+    flushPending();
+
+    // Wrap in APP1: 0xFF 0xE1 [length_be] "Exif\0\0" [tiff...]
+    const totalLen = 2 + 6 + bytes.length;
+    const app1 = new Uint8Array(2 + totalLen);
+    app1[0] = 0xff;
+    app1[1] = 0xe1;
+    app1[2] = (totalLen >> 8) & 0xff;
+    app1[3] = totalLen & 0xff;
+    app1[4] = 0x45; // E
+    app1[5] = 0x78; // x
+    app1[6] = 0x69; // i
+    app1[7] = 0x66; // f
+    app1[8] = 0x00;
+    app1[9] = 0x00;
+    app1.set(bytes, 10);
+    return app1;
+  }
+
+  function insert(arrayBuffer, meta) {
+    const src = new Uint8Array(arrayBuffer);
+    if (src.length < 4 || src[0] !== 0xff || src[1] !== 0xd8) {
+      return arrayBuffer;
+    }
+
+    const app1 = buildExifSegment(meta);
+    const rest = src.subarray(2);
+    const out = new Uint8Array(2 + app1.length + rest.length);
+    out[0] = 0xff;
+    out[1] = 0xd8;
+    out.set(app1, 2);
+    out.set(rest, 2 + app1.length);
+    return out.buffer;
+  }
+
+  global.TimeMark = global.TimeMark || {};
+  global.TimeMark.Exif = {
+    insert: insert
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  const tileCache = {};
+  const ZOOM = 16;
+
+  function latLngToTile(lat, lng, zoom) {
+    const n = Math.pow(2, zoom);
+    const xFloat = ((lng + 180) / 360) * n;
+    const latRad = (lat * Math.PI) / 180;
+    const yFloat =
+      ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+    return {
+      x: Math.floor(xFloat),
+      y: Math.floor(yFloat),
+      fracX: xFloat - Math.floor(xFloat),
+      fracY: yFloat - Math.floor(yFloat)
+    };
+  }
+
+  function loadTile(x, y, z) {
+    const key = z + '/' + x + '/' + y;
+    if (tileCache[key] && tileCache[key].complete && tileCache[key].naturalWidth > 0) {
+      return Promise.resolve(tileCache[key]);
+    }
+    if (!navigator.onLine) return Promise.resolve(null);
+
+    return new Promise(function (resolve) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      let done = false;
+      const timer = setTimeout(function () {
+        if (!done) {
+          done = true;
+          resolve(null);
+        }
+      }, 2500);
+
+      img.onload = function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        tileCache[key] = img;
+        resolve(img);
+      };
+      img.onerror = function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(null);
+      };
+      img.src = 'https://basemaps.cartocdn.com/rastertiles/voyager/' + key + '.png';
+    });
+  }
+
+  function drawOfflineGrid(ctx, w, h) {
+    ctx.fillStyle = '#1b2432';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = 1;
+    const step = Math.max(12, Math.round(w / 5));
+    for (let x = step; x < w; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = step; y < h; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Radar rings
+    ctx.strokeStyle = 'rgba(59, 130, 246, 0.35)';
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, w * 0.22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, w * 0.38, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  function drawPin(ctx, w, h) {
+    const cx = w / 2;
+    const cy = h / 2;
+    const r = Math.max(4, w * 0.08);
+
+    // Outer pulse ring
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 2.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pin dot
+    ctx.fillStyle = '#ef4444';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(1.5, w * 0.025);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  async function draw(canvas, lat, lng) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+
+    drawOfflineGrid(ctx, w, h);
+
+    const t = latLngToTile(lat, lng, ZOOM);
+    const tileImg = await loadTile(t.x, t.y, ZOOM);
+    if (tileImg) {
+      // Draw tile centered on the exact fractional coordinate
+      const tileDrawSize = Math.max(w, h) * 1.4;
+      const dx = w / 2 - t.fracX * tileDrawSize;
+      const dy = h / 2 - t.fracY * tileDrawSize;
+      ctx.drawImage(tileImg, dx, dy, tileDrawSize, tileDrawSize);
+    }
+
+    drawPin(ctx, w, h);
+  }
+
+  global.TimeMark = global.TimeMark || {};
+  global.TimeMark.MiniMap = {
+    draw: draw
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  const State = global.TimeMark.State;
+
+  const live = {
+    lat: null,
+    lng: null,
+    alt: null,
+    accuracy: null,
+    heading: null,
+    address: '',
+    lastGeocodeKey: ''
+  };
+
+  const geocodeCache = {};
+  let watchId = null;
+  let geocodeTimer = null;
+
+  function formatCompassDir(deg) {
+    if (deg === null || deg === undefined || Number.isNaN(deg)) return '';
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    const idx = Math.round(((deg % 360) + 360) % 360 / 45) % 8;
+    return Math.round(((deg % 360) + 360) % 360) + '° ' + dirs[idx];
+  }
+
+  async function reverseGeocode(lat, lng) {
+    const key = lat.toFixed(4) + ',' + lng.toFixed(4);
+    if (geocodeCache[key]) return geocodeCache[key];
+    if (!navigator.onLine) return '';
+
+    try {
+      const url =
+        'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' +
+        encodeURIComponent(lat) +
+        '&lon=' +
+        encodeURIComponent(lng) +
+        '&accept-language=vi';
+      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!res.ok) return '';
+      const json = await res.json();
+      const addr = json.address || {};
+      const parts = [
+        addr.house_number && addr.road
+          ? addr.house_number + ' ' + addr.road
+          : addr.road || addr.neighbourhood || addr.suburb,
+        addr.quarter || addr.village || addr.town || addr.city_district,
+        addr.city || addr.state || addr.province
+      ].filter(Boolean);
+      const formatted = parts.length ? parts.join(', ') : json.display_name || '';
+      if (formatted) geocodeCache[key] = formatted;
+      return formatted;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function scheduleGeocode(lat, lng) {
+    const key = lat.toFixed(4) + ',' + lng.toFixed(4);
+    if (key === live.lastGeocodeKey) return;
+    live.lastGeocodeKey = key;
+    clearTimeout(geocodeTimer);
+    geocodeTimer = setTimeout(async function () {
+      const addr = await reverseGeocode(lat, lng);
+      if (addr) live.address = addr;
+    }, 600);
+  }
+
+  function startGPS() {
+    if (!('geolocation' in navigator) || !window.isSecureContext) return;
+    if (watchId !== null) return;
+    watchId = navigator.geolocation.watchPosition(
+      function (pos) {
+        live.lat = pos.coords.latitude;
+        live.lng = pos.coords.longitude;
+        live.alt = pos.coords.altitude;
+        live.accuracy = pos.coords.accuracy;
+        if (typeof pos.coords.heading === 'number' && !Number.isNaN(pos.coords.heading)) {
+          live.heading = pos.coords.heading;
+        }
+        scheduleGeocode(live.lat, live.lng);
+      },
+      function () {},
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 }
+    );
+  }
+
+  function handleOrientation(ev) {
+    if (typeof ev.webkitCompassHeading === 'number') {
+      live.heading = ev.webkitCompassHeading;
+    } else if (ev.alpha !== null && typeof ev.alpha === 'number') {
+      live.heading = (360 - ev.alpha) % 360;
+    }
+  }
+
+  function startCompass() {
+    if (typeof DeviceOrientationEvent === 'undefined') return;
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      // iOS requires user gesture; attached lazily on first tap if needed
+      return;
+    }
+    window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+    window.addEventListener('deviceorientation', handleOrientation, true);
+  }
+
+  function getEffectiveData() {
+    const d = State.get().data;
+    const date = State.getEffectiveDate();
+    const lat = d.locationMode === 'manual' ? d.manualLat : (live.lat !== null ? live.lat : d.manualLat);
+    const lng = d.locationMode === 'manual' ? d.manualLng : (live.lng !== null ? live.lng : d.manualLng);
+    const alt = d.locationMode === 'manual' ? d.manualAlt : (live.alt !== null ? live.alt : d.manualAlt);
+    const accuracy = d.locationMode === 'manual' ? 4 : (live.accuracy !== null ? live.accuracy : null);
+    const heading = d.headingMode === 'manual' ? d.manualHeading : live.heading;
+
+    let address = '';
+    if (d.addressMode === 'manual') {
+      address = d.manualAddress;
+    } else {
+      address = live.address || d.manualAddress || 'Đang xác định vị trí...';
+    }
+
+    return {
+      date: date,
+      lat: lat,
+      lng: lng,
+      alt: alt,
+      accuracy: accuracy,
+      heading: heading,
+      compassText: formatCompassDir(heading),
+      address: address,
+      note: d.note,
+      projectTitle: d.projectTitle
+    };
+  }
+
+  global.TimeMark = global.TimeMark || {};
+  global.TimeMark.Sensors = {
+    init: function () {
+      startGPS();
+      startCompass();
+    },
+    getLive: function () {
+      return live;
+    },
+    getEffectiveData: getEffectiveData,
+    reverseGeocode: reverseGeocode,
+    formatCompassDir: formatCompassDir
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  const State = global.TimeMark.State;
+
+  let realBatteryLevel = null;
+  let realCharging = false;
+  let tapCount = 0;
+  let lastTapTime = 0;
+
+  function pad(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function renderWifiSvg(level) {
+    const c1 = level >= 1 ? '#ffffff' : 'rgba(255,255,255,0.28)';
+    const c2 = level >= 2 ? '#ffffff' : 'rgba(255,255,255,0.28)';
+    const c3 = level >= 3 ? '#ffffff' : 'rgba(255,255,255,0.28)';
+    const c4 = level >= 4 ? '#ffffff' : 'rgba(255,255,255,0.28)';
+    return (
+      '<span class="sb-icon">' +
+      '<svg viewBox="0 0 18 14" width="15" height="12" fill="none">' +
+      '<circle cx="9" cy="12" r="1.4" fill="' + c1 + '"/>' +
+      '<path d="M6.1 9.6a4.2 4.2 0 0 1 5.8 0" stroke="' + c2 + '" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M3.6 7a7.8 7.8 0 0 1 10.8 0" stroke="' + c3 + '" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M1.3 4.4a11.2 11.2 0 0 1 15.4 0" stroke="' + c4 + '" stroke-width="1.6" stroke-linecap="round"/>' +
+      '</svg></span>'
+    );
+  }
+
+  function renderSimSvg(bars) {
+    const heights = [3.5, 6, 8.5, 11];
+    let rects = '';
+    for (let i = 0; i < 4; i++) {
+      const h = heights[i];
+      const y = 12 - h;
+      const fill = i < bars ? '#ffffff' : 'rgba(255,255,255,0.28)';
+      rects += '<rect x="' + (i * 3.4) + '" y="' + y + '" width="2.2" height="' + h + '" rx="0.7" fill="' + fill + '"/>';
+    }
+    return '<span class="sb-icon"><svg viewBox="0 0 14 12" width="13" height="11">' + rects + '</svg></span>';
+  }
+
+  function renderVibrateSvg() {
+    return (
+      '<span class="sb-icon">' +
+      '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round">' +
+      '<rect x="5" y="2.5" width="6" height="11" rx="1.3"/>' +
+      '<path d="M2.5 5.5v5M13.5 5.5v5"/>' +
+      '</svg></span>'
+    );
+  }
+
+  function renderBatteryPill(pct, charging) {
+    const cls = ['sb-battery-pill'];
+    if (pct >= 98) cls.push('is-full');
+    if (charging) cls.push('is-charging');
+    else if (pct <= 15) cls.push('is-low');
+
+    const bolt = charging
+      ? '<svg class="sb-bolt" viewBox="0 0 10 14"><path d="M6 0L0 8h4.5L3.5 14 10 5.5H5.5L6 0z"/></svg>'
+      : '';
+
+    return (
+      '<span class="' + cls.join(' ') + '">' +
+      '<span class="sb-battery-fill" style="width:' + pct + '%"></span>' +
+      '<span class="sb-battery-text">' + pct + bolt + '</span>' +
+      '</span>'
+    );
+  }
+
+  function render() {
+    const sb = State.get().statusBar;
+    const clockEl = document.getElementById('sb-clock');
+    const iconsEl = document.getElementById('sb-icons');
+    if (!clockEl || !iconsEl) return;
+
+    const now = sb.syncTimeWithOverride ? State.getEffectiveDate() : new Date();
+    clockEl.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+
+    let html = '';
+    if (sb.showVibrateIcon) html += renderVibrateSvg();
+
+    const online = navigator.onLine;
+    if (sb.wifiEnabled && online) {
+      html += renderWifiSvg(sb.wifiLevel);
+    }
+
+    if (sb.networkLabel && sb.networkLabel !== 'none') {
+      html += '<span class="sb-net-label">' + sb.networkLabel + '</span>';
+    }
+
+    html += renderSimSvg(sb.sim1Bars);
+    if (sb.simCount === 2) {
+      html += renderSimSvg(sb.sim2Bars);
+    }
+
+    const pct =
+      sb.useRealBattery && realBatteryLevel !== null
+        ? Math.round(realBatteryLevel * 100)
+        : sb.fallbackBattery;
+    const charging = sb.forceCharging || (sb.useRealBattery && realCharging);
+    html += renderBatteryPill(pct, charging);
+
+    iconsEl.innerHTML = html;
+  }
+
+  function initBattery() {
+    if (typeof navigator.getBattery !== 'function') return;
+    navigator
+      .getBattery()
+      .then(function (bat) {
+        realBatteryLevel = bat.level;
+        realCharging = bat.charging;
+        render();
+        bat.addEventListener('levelchange', function () {
+          realBatteryLevel = bat.level;
+          render();
+        });
+        bat.addEventListener('chargingchange', function () {
+          realCharging = bat.charging;
+          render();
+        });
+      })
+      .catch(function () {});
+  }
+
+  function initFourTapTrigger() {
+    const clockEl = document.getElementById('sb-clock');
+    if (!clockEl) return;
+    clockEl.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      const now = Date.now();
+      if (now - lastTapTime > 600) {
+        tapCount = 0;
+      }
+      lastTapTime = now;
+      tapCount += 1;
+      if (tapCount >= 4) {
+        tapCount = 0;
+        if (global.TimeMark.HiddenMenu) {
+          global.TimeMark.HiddenMenu.open();
+        }
+      }
+    });
+  }
+
+  global.TimeMark = global.TimeMark || {};
+  global.TimeMark.StatusBar = {
+    init: function () {
+      initBattery();
+      initFourTapTrigger();
+      render();
+      window.addEventListener('online', render);
+      window.addEventListener('offline', render);
+    },
+    render: render
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  const State = global.TimeMark.State;
+  const Sensors = global.TimeMark.Sensors;
+
+  let logoImage = null;
+  let lastLogoUrl = null;
+  let previewMapCanvas = null;
+
+  function pad(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function formatDate(date, fmt) {
+    const dd = pad(date.getDate());
+    const mm = pad(date.getMonth() + 1);
+    const yyyy = date.getFullYear();
+    const HH = pad(date.getHours());
+    const min = pad(date.getMinutes());
+    const ss = pad(date.getSeconds());
+    const days = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+
+    if (fmt === 'YYYY-MM-DD HH:mm:ss') return yyyy + '-' + mm + '-' + dd + ' ' + HH + ':' + min + ':' + ss;
+    if (fmt === 'DD/MM/YYYY HH:mm') return dd + '/' + mm + '/' + yyyy + ' ' + HH + ':' + min;
+    if (fmt === 'full_vn') return days[date.getDay()] + ', ' + dd + '/' + mm + '/' + yyyy + ' ' + HH + ':' + min + ':' + ss;
+    return dd + '/' + mm + '/' + yyyy + ' ' + HH + ':' + min + ':' + ss;
+  }
+
+  function toDMS(val, isLat) {
+    const dir = isLat ? (val >= 0 ? 'N' : 'S') : (val >= 0 ? 'E' : 'W');
+    const abs = Math.abs(val);
+    const d = Math.floor(abs);
+    const mFloat = (abs - d) * 60;
+    const m = Math.floor(mFloat);
+    const s = ((mFloat - m) * 60).toFixed(1);
+    return d + '°' + pad(m) + "'" + s + '"' + dir;
+  }
+
+  function formatCoords(lat, lng, coordFormat) {
+    if (coordFormat === 'dms') {
+      return toDMS(lat, true) + '  ' + toDMS(lng, false);
+    }
+    return lat.toFixed(6) + ', ' + lng.toFixed(6);
+  }
+
+  function syncLogoCache(url) {
+    if (url === lastLogoUrl) return;
+    lastLogoUrl = url;
+    if (!url) {
+      logoImage = null;
+      return;
+    }
+    const img = new Image();
+    img.onload = function () {
+      logoImage = img;
+    };
+    img.src = url;
+  }
+
+  function renderPreview() {
+    const overlay = document.getElementById('watermark-overlay');
+    if (!overlay) return;
+    const wm = State.get().watermark;
+    const eff = Sensors.getEffectiveData();
+    syncLogoCache(wm.logoDataUrl);
+
+    overlay.className = 'watermark-overlay pos-' + wm.position + ' tpl-' + wm.templateId;
+    overlay.style.fontSize = (11 * wm.fontScale).toFixed(1) + 'px';
+
+    const bgRgba = 'rgba(12, 14, 18, ' + wm.bgOpacity + ')';
+    const timeStr = formatDate(eff.date, wm.dateFormat);
+    const coordStr = formatCoords(eff.lat, eff.lng, wm.coordFormat);
+
+    const metaParts = [];
+    if (wm.showAltitude && eff.alt !== null && eff.alt !== undefined) {
+      metaParts.push('Độ cao: ' + Math.round(eff.alt) + 'm');
+    }
+    if (wm.showAltitude && eff.accuracy) {
+      metaParts.push('±' + Math.round(eff.accuracy) + 'm');
+    }
+    if (wm.showCompass && eff.compassText) {
+      metaParts.push('Hướng: ' + eff.compassText);
+    }
+
+    let mapHtml = '';
+    if (wm.showMiniMap) {
+      mapHtml = '<div class="wm-map-slot" id="wm-map-slot"></div>';
+    }
+
+    let headerHtml = '';
+    if (wm.logoDataUrl || eff.projectTitle) {
+      headerHtml = '<div class="wm-header-row">';
+      if (wm.logoDataUrl) headerHtml += '<img class="wm-logo" src="' + wm.logoDataUrl + '" alt="" />';
+      if (eff.projectTitle) headerHtml += '<span class="wm-project">' + escapeHtml(eff.projectTitle) + '</span>';
+      headerHtml += '</div>';
+    }
+
+    const metaHtml = metaParts.length ? '<div class="wm-meta">' + escapeHtml(metaParts.join(' · ')) + '</div>' : '';
+    const addrHtml = eff.address ? '<div class="wm-address">' + escapeHtml(eff.address) + '</div>' : '';
+    const noteHtml = eff.note ? '<div class="wm-note">' + escapeHtml(eff.note) + '</div>' : '';
+
+    overlay.innerHTML =
+      '<div class="wm-box" style="background:' + bgRgba + '">' +
+      mapHtml +
+      '<div class="wm-info">' +
+      headerHtml +
+      '<div class="wm-time">' + escapeHtml(timeStr) + '</div>' +
+      '<div class="wm-coords">' + escapeHtml(coordStr) + '</div>' +
+      metaHtml +
+      addrHtml +
+      noteHtml +
+      '</div>' +
+      '</div>';
+
+    if (wm.showMiniMap && global.TimeMark.MiniMap) {
+      const slot = document.getElementById('wm-map-slot');
+      if (slot) {
+        if (!previewMapCanvas) {
+          previewMapCanvas = document.createElement('canvas');
+          previewMapCanvas.width = 136;
+          previewMapCanvas.height = 136;
+        }
+        slot.appendChild(previewMapCanvas);
+        global.TimeMark.MiniMap.draw(previewMapCanvas, eff.lat, eff.lng);
+      }
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function computeSourceCrop(srcW, srcH, ratioStr) {
+    if (ratioStr === 'full') return { sx: 0, sy: 0, sw: srcW, sh: srcH };
+    let targetRatio = 3 / 4;
+    if (ratioStr === '9:16') targetRatio = 9 / 16;
+    else if (ratioStr === '1:1') targetRatio = 1;
+
+    const srcRatio = srcW / srcH;
+    let sw = srcW;
+    let sh = srcH;
+    let sx = 0;
+    let sy = 0;
+
+    if (srcRatio > targetRatio) {
+      sw = Math.round(srcH * targetRatio);
+      sx = Math.round((srcW - sw) / 2);
+    } else if (srcRatio < targetRatio) {
+      sh = Math.round(srcW / targetRatio);
+      sy = Math.round((srcH - sh) / 2);
+    }
+    return { sx: sx, sy: sy, sw: sw, sh: sh };
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    if (!text) return [];
+    const words = text.split(' ');
+    const lines = [];
+    let current = '';
+    for (let i = 0; i < words.length; i++) {
+      const test = current ? current + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = words[i];
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  async function renderStampedJpeg(sourceEl, isVideo) {
+    const cam = State.get().camera;
+    const wm = State.get().watermark;
+    const eff = Sensors.getEffectiveData();
+    syncLogoCache(wm.logoDataUrl);
+
+    const srcW = isVideo ? sourceEl.videoWidth : sourceEl.naturalWidth;
+    const srcH = isVideo ? sourceEl.videoHeight : sourceEl.naturalHeight;
+    if (!srcW || !srcH) throw new Error('Nguồn ảnh chưa sẵn sàng');
+
+    const crop = isVideo ? computeSourceCrop(srcW, srcH, cam.ratio) : { sx: 0, sy: 0, sw: srcW, sh: srcH };
+    const canvas = document.createElement('canvas');
+    canvas.width = crop.sw;
+    canvas.height = crop.sh;
+    const ctx = canvas.getContext('2d');
+
+    ctx.drawImage(sourceEl, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, canvas.width, canvas.height);
+
+    // Scale typography relative to output width
+    const scale = (canvas.width / 380) * wm.fontScale;
+    const padX = Math.round(12 * scale);
+    const padY = Math.round(10 * scale);
+    const margin = Math.round(14 * scale);
+    const mapSize = wm.showMiniMap ? Math.round(74 * scale) : 0;
+    const gap = mapSize ? Math.round(10 * scale) : 0;
+    const maxBoxW = Math.min(canvas.width - margin * 2, Math.round(350 * scale));
+    const textMaxW = maxBoxW - padX * 2 - mapSize - gap;
+
+    const timeStr = formatDate(eff.date, wm.dateFormat);
+    const coordStr = formatCoords(eff.lat, eff.lng, wm.coordFormat);
+    const metaParts = [];
+    if (wm.showAltitude && eff.alt !== null && eff.alt !== undefined) metaParts.push('Độ cao: ' + Math.round(eff.alt) + 'm');
+    if (wm.showAltitude && eff.accuracy) metaParts.push('±' + Math.round(eff.accuracy) + 'm');
+    if (wm.showCompass && eff.compassText) metaParts.push('Hướng: ' + eff.compassText);
+    const metaStr = metaParts.join(' · ');
+
+    const fTitle = Math.round(11 * scale);
+    const fTime = Math.round(14.5 * scale);
+    const fCoord = Math.round(10.5 * scale);
+    const fMeta = Math.round(10 * scale);
+    const fAddr = Math.round(10.5 * scale);
+
+    ctx.font = '600 ' + fAddr + 'px sans-serif';
+    const addrLines = wrapLines(ctx, eff.address, textMaxW);
+    const noteLines = wrapLines(ctx, eff.note, textMaxW);
+
+    const lines = [];
+    if (eff.projectTitle || logoImage) {
+      lines.push({ type: 'header', text: eff.projectTitle || '', h: Math.round(18 * scale), font: '700 ' + fTitle + 'px sans-serif', color: '#facc15' });
+    }
+    lines.push({ type: 'text', text: timeStr, h: Math.round(19 * scale), font: '800 ' + fTime + 'px sans-serif', color: '#ffffff' });
+    lines.push({ type: 'text', text: coordStr, h: Math.round(14 * scale), font: '500 ' + fCoord + 'px monospace', color: '#f4f4f5' });
+    if (metaStr) lines.push({ type: 'text', text: metaStr, h: Math.round(13.5 * scale), font: '400 ' + fMeta + 'px sans-serif', color: '#d4d4d8' });
+    addrLines.forEach(function (l) {
+      lines.push({ type: 'text', text: l, h: Math.round(13.5 * scale), font: '400 ' + fAddr + 'px sans-serif', color: '#ffffff' });
+    });
+    noteLines.forEach(function (l) {
+      lines.push({ type: 'text', text: l, h: Math.round(13.5 * scale), font: 'italic 400 ' + fMeta + 'px sans-serif', color: '#fde68a' });
+    });
+
+    let measuredTextW = 0;
+    lines.forEach(function (item) {
+      ctx.font = item.font;
+      let w = ctx.measureText(item.text).width;
+      if (item.type === 'header' && logoImage) w += Math.round(28 * scale);
+      if (w > measuredTextW) measuredTextW = w;
+    });
+    measuredTextW = Math.min(textMaxW, Math.ceil(measuredTextW));
+
+    const textTotalH = lines.reduce(function (acc, l) { return acc + l.h; }, 0);
+    const contentH = Math.max(mapSize, textTotalH);
+    const boxW = padX * 2 + mapSize + gap + measuredTextW;
+    const boxH = padY * 2 + contentH;
+
+    let boxX = margin;
+    let boxY = canvas.height - boxH - margin;
+    if (wm.position === 'br') {
+      boxX = canvas.width - boxW - margin;
+      boxY = canvas.height - boxH - margin;
+    } else if (wm.position === 'tl') {
+      boxX = margin;
+      boxY = margin;
+    } else if (wm.position === 'tr') {
+      boxX = canvas.width - boxW - margin;
+      boxY = margin;
+    }
+
+    ctx.save();
+    if (wm.templateId !== 'classic') {
+      drawRoundedRect(ctx, boxX, boxY, boxW, boxH, Math.round(10 * scale));
+      ctx.fillStyle = 'rgba(12, 14, 18, ' + wm.bgOpacity + ')';
+      ctx.fill();
+      if (wm.templateId === 'field') {
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(boxX, boxY + Math.round(4 * scale), Math.round(4 * scale), boxH - Math.round(8 * scale));
+      }
+    } else {
+      ctx.shadowColor = 'rgba(0,0,0,0.9)';
+      ctx.shadowBlur = Math.round(4 * scale);
+    }
+
+    if (wm.showMiniMap && global.TimeMark.MiniMap) {
+      const mapCanvas = document.createElement('canvas');
+      mapCanvas.width = mapSize;
+      mapCanvas.height = mapSize;
+      await global.TimeMark.MiniMap.draw(mapCanvas, eff.lat, eff.lng);
+      const mapX = boxX + padX;
+      const mapY = boxY + padY + Math.round((contentH - mapSize) / 2);
+      ctx.save();
+      drawRoundedRect(ctx, mapX, mapY, mapSize, mapSize, Math.round(7 * scale));
+      ctx.clip();
+      ctx.drawImage(mapCanvas, mapX, mapY, mapSize, mapSize);
+      ctx.restore();
+    }
+
+    let curY = boxY + padY + Math.round((contentH - textTotalH) / 2);
+    const textX = boxX + padX + mapSize + gap;
+    ctx.textBaseline = 'top';
+
+    lines.forEach(function (item) {
+      ctx.font = item.font;
+      ctx.fillStyle = item.color;
+      if (item.type === 'header' && logoImage) {
+        const lh = Math.round(15 * scale);
+        const lw = Math.round((logoImage.naturalWidth / logoImage.naturalHeight) * lh);
+        ctx.drawImage(logoImage, textX, curY, lw, lh);
+        if (item.text) ctx.fillText(item.text, textX + lw + Math.round(6 * scale), curY + Math.round(2 * scale));
+      } else {
+        ctx.fillText(item.text, textX, curY);
+      }
+      curY += item.h;
+    });
+    ctx.restore();
+
+    const rawBlob = await new Promise(function (resolve) {
+      canvas.toBlob(resolve, 'image/jpeg', 0.92);
+    });
+
+    let finalBlob = rawBlob;
+    if (global.TimeMark.Exif && rawBlob) {
+      const buf = await rawBlob.arrayBuffer();
+      const injected = global.TimeMark.Exif.insert(buf, {
+        date: eff.date,
+        lat: eff.lat,
+        lng: eff.lng,
+        alt: eff.alt
+      });
+      finalBlob = new Blob([injected], { type: 'image/jpeg' });
+    }
+
+    // Create thumbnail for session gallery
+    const thumbCanvas = document.createElement('canvas');
+    thumbCanvas.width = 180;
+    thumbCanvas.height = Math.round((canvas.height / canvas.width) * 180);
+    thumbCanvas.getContext('2d').drawImage(canvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+
+    return {
+      blob: finalBlob,
+      thumbnailDataUrl: thumbCanvas.toDataURL('image/jpeg', 0.75),
+      displayTime: timeStr,
+      lat: eff.lat,
+      lng: eff.lng,
+      address: eff.address
+    };
+  }
+
+  global.TimeMark = global.TimeMark || {};
+  global.TimeMark.Watermark = {
+    renderPreview: renderPreview,
+    renderStampedJpeg: renderStampedJpeg,
+    formatDate: formatDate
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  const State = global.TimeMark.State;
+  let stream = null;
+  let videoTrack = null;
+  let supportsTorch = false;
+  let supportsHardwareZoom = false;
+
+  function getEls() {
+    return {
+      video: document.getElementById('camera-video'),
+      stage: document.getElementById('camera-stage'),
+      fallback: document.getElementById('camera-fallback'),
+      fallbackMsg: document.getElementById('camera-fallback-msg'),
+      flashSlash: document.getElementById('flash-slash'),
+      btnFlash: document.getElementById('btn-flash'),
+      btnRatio: document.getElementById('btn-ratio'),
+      btnTimer: document.getElementById('btn-timer'),
+      timerBadge: document.getElementById('timer-badge'),
+      btnGrid: document.getElementById('btn-grid'),
+      gridOverlay: document.getElementById('grid-overlay'),
+      zoomSlider: document.getElementById('zoom-slider'),
+      zoomBar: document.getElementById('zoom-bar'),
+      importedPreview: document.getElementById('imported-photo-preview')
+    };
+  }
+
+  function stopStream() {
+    if (stream) {
+      stream.getTracks().forEach(function (t) {
+        t.stop();
+      });
+      stream = null;
+      videoTrack = null;
+    }
+  }
+
+  async function startCamera() {
+    const els = getEls();
+    if (!window.isSecureContext) {
+      els.fallbackMsg.textContent =
+        'Trình duyệt yêu cầu HTTPS hoặc localhost để mở Camera & GPS. Bạn vẫn có thể chọn ảnh từ máy để đóng dấu.';
+      els.fallback.classList.remove('hidden');
+      return false;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      els.fallbackMsg.textContent = 'Trình duyệt này không hỗ trợ Camera API.';
+      els.fallback.classList.remove('hidden');
+      return false;
+    }
+
+    stopStream();
+    const camState = State.get().camera;
+
+    const constraints = {
+      audio: false,
+      video: {
+        facingMode: { ideal: camState.facingMode },
+        width: { ideal: 1920 },
+        height: { ideal: 1440 }
+      }
+    };
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(constraints);
+      els.video.srcObject = stream;
+      await els.video.play();
+      els.fallback.classList.add('hidden');
+
+      videoTrack = stream.getVideoTracks()[0] || null;
+      inspectCapabilities();
+      applyZoom(camState.zoom);
+      applyFlash(camState.flash);
+      return true;
+    } catch (err) {
+      els.fallbackMsg.textContent =
+        'Không thể truy cập camera (' + (err.name || 'Lỗi') + '). Hãy cấp quyền hoặc dùng chế độ Đóng dấu ảnh.';
+      els.fallback.classList.remove('hidden');
+      return false;
+    }
+  }
+
+  function inspectCapabilities() {
+    supportsTorch = false;
+    supportsHardwareZoom = false;
+    if (!videoTrack || typeof videoTrack.getCapabilities !== 'function') return;
+    try {
+      const caps = videoTrack.getCapabilities();
+      supportsTorch = Boolean(caps.torch);
+      if (caps.zoom && typeof caps.zoom.max === 'number' && caps.zoom.max > 1) {
+        supportsHardwareZoom = true;
+        const els = getEls();
+        els.zoomSlider.min = String(caps.zoom.min || 1);
+        els.zoomSlider.max = String(Math.min(caps.zoom.max, 8));
+      }
+    } catch (_) {}
+  }
+
+  async function applyZoom(zoomVal) {
+    const els = getEls();
+    const z = State.clamp(zoomVal, 1, 5);
+    State.update('camera', { zoom: z });
+    els.zoomSlider.value = String(z);
+
+    els.zoomBar.querySelectorAll('.zoom-chip').forEach(function (chip) {
+      chip.classList.toggle('active', Number(chip.dataset.zoom) === Math.round(z));
+    });
+
+    if (supportsHardwareZoom && videoTrack) {
+      try {
+        await videoTrack.applyConstraints({ advanced: [{ zoom: z }] });
+        els.video.style.transform = '';
+        return;
+      } catch (_) {}
+    }
+    // Digital zoom fallback
+    els.video.style.transform = z > 1 ? 'scale(' + z + ')' : '';
+  }
+
+  async function applyFlash(on) {
+    const els = getEls();
+    State.update('camera', { flash: Boolean(on) });
+    els.btnFlash.classList.toggle('active', Boolean(on));
+    els.flashSlash.classList.toggle('hidden', Boolean(on));
+
+    if (supportsTorch && videoTrack) {
+      try {
+        await videoTrack.applyConstraints({ advanced: [{ torch: Boolean(on) }] });
+      } catch (_) {}
+    }
+  }
+
+  function applyRatioUI() {
+    const els = getEls();
+    const ratio = State.get().camera.ratio;
+    els.stage.classList.remove('ratio-3-4', 'ratio-9-16', 'ratio-1-1', 'ratio-full');
+    if (ratio === '3:4') els.stage.classList.add('ratio-3-4');
+    else if (ratio === '9:16') els.stage.classList.add('ratio-9-16');
+    else if (ratio === '1:1') els.stage.classList.add('ratio-1-1');
+    else els.stage.classList.add('ratio-full');
+    els.btnRatio.textContent = ratio === 'full' ? 'FULL' : ratio;
+  }
+
+  function applyGridUI() {
+    const els = getEls();
+    const grid = State.get().camera.grid;
+    els.gridOverlay.classList.toggle('hidden', !grid);
+    els.btnGrid.classList.toggle('active', grid);
+  }
+
+  function applyTimerUI() {
+    const els = getEls();
+    const timer = State.get().camera.timer;
+    els.btnTimer.classList.toggle('active', timer > 0);
+    if (timer > 0) {
+      els.timerBadge.textContent = timer + 's';
+      els.timerBadge.classList.remove('hidden');
+    } else {
+      els.timerBadge.classList.add('hidden');
+    }
+  }
+
+  function cycleRatio() {
+    const order = ['3:4', '9:16', '1:1', 'full'];
+    const cur = State.get().camera.ratio;
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    State.update('camera', { ratio: next });
+    applyRatioUI();
+  }
+
+  function cycleTimer() {
+    const order = [0, 3, 5, 10];
+    const cur = State.get().camera.timer;
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    State.update('camera', { timer: next });
+    applyTimerUI();
+  }
+
+  async function switchCamera() {
+    const cur = State.get().camera.facingMode;
+    const next = cur === 'environment' ? 'user' : 'environment';
+    State.update('camera', { facingMode: next });
+    await startCamera();
+  }
+
+  function setMode(mode) {
+    const els = getEls();
+    State.update('camera', { mode: mode });
+    document.getElementById('mode-camera').classList.toggle('active', mode === 'camera');
+    document.getElementById('mode-import').classList.toggle('active', mode === 'import');
+
+    if (mode === 'camera') {
+      els.importedPreview.classList.add('hidden');
+      els.video.classList.remove('hidden');
+      if (!stream) startCamera();
+    } else {
+      els.video.classList.add('hidden');
+      els.fallback.classList.add('hidden');
+    }
+  }
+
+  global.TimeMark = global.TimeMark || {};
+  global.TimeMark.Camera = {
+    start: startCamera,
+    stop: stopStream,
+    switchCamera: switchCamera,
+    applyZoom: applyZoom,
+    toggleFlash: function () {
+      applyFlash(!State.get().camera.flash);
+    },
+    cycleRatio: cycleRatio,
+    cycleTimer: cycleTimer,
+    toggleGrid: function () {
+      State.update('camera', { grid: !State.get().camera.grid });
+      applyGridUI();
+    },
+    setMode: setMode,
+    syncUI: function () {
+      applyRatioUI();
+      applyGridUI();
+      applyTimerUI();
+      const cam = State.get().camera;
+      const els = getEls();
+      els.btnFlash.classList.toggle('active', cam.flash);
+      els.flashSlash.classList.toggle('hidden', cam.flash);
+      els.zoomSlider.value = String(cam.zoom);
+    }
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  const DB_NAME = 'TimeMarkGalleryDB';
+  const STORE_NAME = 'photos';
+  let dbPromise = null;
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve, reject) {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function () {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+        }
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+    return dbPromise;
+  }
+
+  async function savePhoto(record) {
+    try {
+      const db = await openDB();
+      return await new Promise(function (resolve, reject) {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.add({
+          createdAt: Date.now(),
+          displayTime: record.displayTime,
+          lat: record.lat,
+          lng: record.lng,
+          address: record.address,
+          blob: record.blob,
+          thumbnailDataUrl: record.thumbnailDataUrl
+        });
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function listPhotos() {
+    try {
+      const db = await openDB();
+      return await new Promise(function (resolve) {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = function () {
+          const rows = req.result || [];
+          rows.sort(function (a, b) { return b.createdAt - a.createdAt; });
+          resolve(rows);
+        };
+        req.onerror = function () { resolve([]); };
+      });
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async function deletePhoto(id) {
+    try {
+      const db = await openDB();
+      await new Promise(function (resolve) {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = resolve;
+      });
+    } catch (_) {}
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  async function refreshThumb() {
+    const rows = await listPhotos();
+    const thumb = document.getElementById('gallery-thumb');
+    const emptyIcon = document.getElementById('gallery-empty-icon');
+    if (!thumb || !emptyIcon) return;
+
+    if (rows.length > 0 && rows[0].thumbnailDataUrl) {
+      thumb.src = rows[0].thumbnailDataUrl;
+      thumb.classList.remove('hidden');
+      emptyIcon.classList.add('hidden');
+    } else {
+      thumb.classList.add('hidden');
+      emptyIcon.classList.remove('hidden');
+    }
+  }
+
+  async function renderModal() {
+    const rows = await listPhotos();
+    const grid = document.getElementById('gallery-grid');
+    const empty = document.getElementById('gallery-empty');
+    const countEl = document.getElementById('gallery-count');
+    countEl.textContent = String(rows.length);
+
+    if (!rows.length) {
+      grid.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    grid.innerHTML = rows
+      .map(function (r) {
+        return (
+          '<div class="gallery-card">' +
+          '  <img src="' + r.thumbnailDataUrl + '" alt="" />' +
+          '  <div class="gallery-card-footer">' +
+          '    <span class="gallery-card-time">' + r.displayTime + '</span>' +
+          '    <div style="display:flex;gap:4px">' +
+          '      <button type="button" class="btn-primary" style="padding:4px 8px;font-size:11px" data-dl-id="' + r.id + '">Tải</button>' +
+          '      <button type="button" class="btn-danger-outline" style="padding:4px 7px;font-size:11px" data-rm-id="' + r.id + '">Xóa</button>' +
+          '    </div>' +
+          '  </div>' +
+          '</div>'
+        );
+      })
+      .join('');
+
+    grid.querySelectorAll('[data-dl-id]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const item = rows.find(function (r) { return r.id === Number(btn.dataset.dlId); });
+        if (item && item.blob) triggerDownload(item.blob, 'TimeMark_' + item.createdAt + '.jpg');
+      });
+    });
+
+    grid.querySelectorAll('[data-rm-id]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        await deletePhoto(Number(btn.dataset.rmId));
+        await refreshThumb();
+        await renderModal();
+      });
+    });
+  }
+
+  global.TimeMark = global.TimeMark || {};
+  global.TimeMark.Gallery = {
+    savePhoto: savePhoto,
+    triggerDownload: triggerDownload,
+    refreshThumb: refreshThumb,
+    openModal: async function () {
+      await renderModal();
+      document.getElementById('modal-gallery').classList.remove('hidden');
+    }
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  const State = global.TimeMark.State;
+  const Sensors = global.TimeMark.Sensors;
+
+  let activeTab = 'override';
+  let lastOpenedAt = 0;
+
+  function toLocalInputValue(date) {
+    const pad = function (n) { return n < 10 ? '0' + n : String(n); };
+    return (
+      date.getFullYear() +
+      '-' + pad(date.getMonth() + 1) +
+      '-' + pad(date.getDate()) +
+      'T' + pad(date.getHours()) +
+      ':' + pad(date.getMinutes())
+    );
+  }
+
+  function renderOverrideTab() {
+    const d = State.get().data;
+    const effDate = State.getEffectiveDate();
+    return (
+      '<div class="section-card">' +
+      '  <div class="section-card-title"><span>Thời gian</span></div>' +
+      '  <div class="chip-group" id="hm-time-mode">' +
+      '    <button type="button" class="chip ' + (d.timeMode === 'auto' ? 'active' : '') + '" data-tmode="auto">Tự động</button>' +
+      '    <button type="button" class="chip ' + (d.timeMode === 'manual_freeze' ? 'active' : '') + '" data-tmode="manual_freeze">Đóng băng</button>' +
+      '    <button type="button" class="chip ' + (d.timeMode === 'manual_tick' ? 'active' : '') + '" data-tmode="manual_tick">Chạy tiếp</button>' +
+      '  </div>' +
+      '  <div class="form-group">' +
+      '    <label for="hm-datetime">Mốc ngày &amp; giờ tùy chỉnh</label>' +
+      '    <input id="hm-datetime" type="datetime-local" value="' + toLocalInputValue(effDate) + '" />' +
+      '  </div>' +
+      '</div>' +
+
+      '<div class="section-card">' +
+      '  <div class="section-card-title"><span>Tọa độ GPS &amp; Độ cao</span>' +
+      '    <button type="button" id="hm-use-live-gps" class="btn-secondary" style="padding:4px 10px;font-size:11px">Lấy GPS thực</button>' +
+      '  </div>' +
+      '  <div class="chip-group" id="hm-loc-mode">' +
+      '    <button type="button" class="chip ' + (d.locationMode === 'auto' ? 'active' : '') + '" data-lmode="auto">Tự động</button>' +
+      '    <button type="button" class="chip ' + (d.locationMode === 'manual' ? 'active' : '') + '" data-lmode="manual">Thủ công</button>' +
+      '  </div>' +
+      '  <div class="form-row">' +
+      '    <div class="form-group flex-1"><label>Vĩ độ (Lat)</label><input id="hm-lat" type="number" step="0.000001" value="' + d.manualLat + '" /></div>' +
+      '    <div class="form-group flex-1"><label>Kinh độ (Lng)</label><input id="hm-lng" type="number" step="0.000001" value="' + d.manualLng + '" /></div>' +
+      '    <div class="form-group" style="width:76px"><label>Cao (m)</label><input id="hm-alt" type="number" step="1" value="' + d.manualAlt + '" /></div>' +
+      '  </div>' +
+      '</div>' +
+
+      '<div class="section-card">' +
+      '  <div class="section-card-title"><span>Địa chỉ &amp; La bàn</span>' +
+      '    <button type="button" id="hm-lookup-addr" class="btn-secondary" style="padding:4px 10px;font-size:11px">Tra từ tọa độ</button>' +
+      '  </div>' +
+      '  <div class="chip-group" id="hm-addr-mode">' +
+      '    <button type="button" class="chip ' + (d.addressMode === 'auto' ? 'active' : '') + '" data-amode="auto">Địa chỉ tự động</button>' +
+      '    <button type="button" class="chip ' + (d.addressMode === 'manual' ? 'active' : '') + '" data-amode="manual">Nhập thủ công</button>' +
+      '  </div>' +
+      '  <div class="form-group"><input id="hm-address" type="text" placeholder="Nhập địa chỉ hiển thị trên ảnh..." value="' + escapeAttr(d.manualAddress) + '" /></div>' +
+      '  <div class="form-row">' +
+      '    <div class="form-group flex-1">' +
+      '      <label>La bàn</label>' +
+      '      <select id="hm-heading-mode">' +
+      '        <option value="auto" ' + (d.headingMode === 'auto' ? 'selected' : '') + '>Tự động</option>' +
+      '        <option value="manual" ' + (d.headingMode === 'manual' ? 'selected' : '') + '>Thủ công</option>' +
+      '      </select>' +
+      '    </div>' +
+      '    <div class="form-group flex-1"><label>Góc (0–359°)</label><input id="hm-heading" type="number" min="0" max="359" value="' + d.manualHeading + '" /></div>' +
+      '  </div>' +
+      '</div>'
+    );
+  }
+
+  function renderPresetsTab() {
+    const presets = State.loadPresets();
+    let listHtml = '';
+    if (!presets.length) {
+      listHtml = '<div class="empty-state">Chưa có hồ sơ địa điểm nào được lưu.</div>';
+    } else {
+      listHtml = presets
+        .map(function (p) {
+          return (
+            '<div class="preset-item">' +
+            '  <div class="preset-meta">' +
+            '    <div class="preset-name">' + escapeHtml(p.name) + '</div>' +
+            '    <div class="preset-sub">' + escapeHtml(p.address || (p.lat + ', ' + p.lng)) + '</div>' +
+            '  </div>' +
+            '  <button type="button" class="btn-primary" style="padding:6px 12px;font-size:12px" data-apply-preset="' + p.id + '">Dùng</button>' +
+            '  <button type="button" class="btn-danger-outline" style="padding:6px 10px;font-size:12px" data-del-preset="' + p.id + '">Xóa</button>' +
+            '</div>'
+          );
+        })
+        .join('');
+    }
+
+    return (
+      '<div class="section-card">' +
+      '  <div class="section-card-title"><span>Lưu thông số hiện tại thành Hồ sơ</span></div>' +
+      '  <div class="form-row">' +
+      '    <input id="hm-preset-name" class="flex-1" type="text" placeholder="Tên hồ sơ (VD: Công trình Q1)" maxlength="40" />' +
+      '    <button id="hm-save-preset" type="button" class="btn-primary">Lưu</button>' +
+      '  </div>' +
+      '</div>' +
+      '<div class="section-card">' +
+      '  <div class="section-card-title"><span>Danh sách hồ sơ (' + presets.length + ')</span></div>' +
+      listHtml +
+      '</div>'
+    );
+  }
+
+  function renderStatusBarTab() {
+    const sb = State.get().statusBar;
+    return (
+      '<div class="section-card">' +
+      '  <div class="switch-list" style="padding:0;background:transparent">' +
+      '    <label class="switch-item"><span>Đồng bộ giờ Status Bar theo giờ ghi đè</span><input id="sb-sync-time" type="checkbox" ' + (sb.syncTimeWithOverride ? 'checked' : '') + ' /></label>' +
+      '    <label class="switch-item"><span>Đọc % pin thực của máy</span><input id="sb-real-bat" type="checkbox" ' + (sb.useRealBattery ? 'checked' : '') + ' /></label>' +
+      '    <label class="switch-item"><span>Hiển thị tia sét đang sạc</span><input id="sb-force-chg" type="checkbox" ' + (sb.forceCharging ? 'checked' : '') + ' /></label>' +
+      '    <label class="switch-item"><span>Hiển thị icon Rung / Im lặng</span><input id="sb-vibrate" type="checkbox" ' + (sb.showVibrateIcon ? 'checked' : '') + ' /></label>' +
+      '    <label class="switch-item"><span>Hiển thị icon Wi-Fi</span><input id="sb-wifi-on" type="checkbox" ' + (sb.wifiEnabled ? 'checked' : '') + ' /></label>' +
+      '  </div>' +
+      '  <div class="form-group">' +
+      '    <label>Pin dự phòng / cố định (<span id="sb-bat-val">' + sb.fallbackBattery + '</span>%)</label>' +
+      '    <input id="sb-fallback-bat" type="range" min="1" max="100" value="' + sb.fallbackBattery + '" />' +
+      '  </div>' +
+      '  <div class="form-row">' +
+      '    <div class="form-group flex-1"><label>Số SIM</label><select id="sb-sim-count"><option value="1" ' + (sb.simCount === 1 ? 'selected' : '') + '>1 SIM</option><option value="2" ' + (sb.simCount === 2 ? 'selected' : '') + '>2 SIM</option></select></div>' +
+      '    <div class="form-group flex-1"><label>Nhãn mạng</label><select id="sb-net-label">' +
+      '      <option value="5G" ' + (sb.networkLabel === '5G' ? 'selected' : '') + '>5G</option>' +
+      '      <option value="LTE" ' + (sb.networkLabel === 'LTE' ? 'selected' : '') + '>LTE</option>' +
+      '      <option value="4G" ' + (sb.networkLabel === '4G' ? 'selected' : '') + '>4G</option>' +
+      '      <option value="none" ' + (sb.networkLabel === 'none' ? 'selected' : '') + '>Ẩn</option>' +
+      '    </select></div>' +
+      '  </div>' +
+      '  <div class="form-row">' +
+      '    <div class="form-group flex-1"><label>Sóng SIM 1 (0–4)</label><input id="sb-sim1" type="number" min="0" max="4" value="' + sb.sim1Bars + '" /></div>' +
+      '    <div class="form-group flex-1"><label>Sóng SIM 2 (0–4)</label><input id="sb-sim2" type="number" min="0" max="4" value="' + sb.sim2Bars + '" /></div>' +
+      '    <div class="form-group flex-1"><label>Wi-Fi (1–4)</label><input id="sb-wifi-lvl" type="number" min="1" max="4" value="' + sb.wifiLevel + '" /></div>' +
+      '  </div>' +
+      '</div>'
+    );
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function escapeAttr(s) {
+    return escapeHtml(s).replace(/"/g, '&quot;');
+  }
+
+  function bindTabEvents() {
+    const body = document.getElementById('hidden-menu-body');
+    if (activeTab === 'override') {
+      body.querySelectorAll('#hm-time-mode .chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const mode = btn.dataset.tmode;
+          const dtInput = document.getElementById('hm-datetime');
+          const ts = dtInput && dtInput.value ? new Date(dtInput.value).getTime() : Date.now();
+          State.update('data', {
+            timeMode: mode,
+            manualTimestamp: ts,
+            manualBaseRealTime: Date.now()
+          });
+          renderBody();
+        });
+      });
+
+      const dtEl = document.getElementById('hm-datetime');
+      if (dtEl) {
+        dtEl.addEventListener('change', function () {
+          const ts = new Date(dtEl.value).getTime();
+          if (!Number.isNaN(ts)) {
+            const curMode = State.get().data.timeMode;
+            State.update('data', {
+              timeMode: curMode === 'auto' ? 'manual_freeze' : curMode,
+              manualTimestamp: ts,
+              manualBaseRealTime: Date.now()
+            });
+            renderBody();
+          }
+        });
+      }
+
+      body.querySelectorAll('#hm-loc-mode .chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          State.update('data', { locationMode: btn.dataset.lmode });
+          renderBody();
+        });
+      });
+
+      ['hm-lat', 'hm-lng', 'hm-alt'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', function () {
+          State.update('data', {
+            locationMode: 'manual',
+            manualLat: Number(document.getElementById('hm-lat').value),
+            manualLng: Number(document.getElementById('hm-lng').value),
+            manualAlt: Number(document.getElementById('hm-alt').value)
+          });
+          renderBody();
+        });
+      });
+
+      const liveGpsBtn = document.getElementById('hm-use-live-gps');
+      if (liveGpsBtn) {
+        liveGpsBtn.addEventListener('click', function () {
+          const live = Sensors.getLive();
+          if (live.lat !== null) {
+            State.update('data', {
+              manualLat: live.lat,
+              manualLng: live.lng,
+              manualAlt: live.alt !== null ? Math.round(live.alt) : 10
+            });
+            renderBody();
+          } else if (global.TimeMark.App) {
+            global.TimeMark.App.toast('Chưa có tín hiệu GPS thực');
+          }
+        });
+      }
+
+      body.querySelectorAll('#hm-addr-mode .chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          State.update('data', { addressMode: btn.dataset.amode });
+          renderBody();
+        });
+      });
+
+      const addrInput = document.getElementById('hm-address');
+      if (addrInput) {
+        addrInput.addEventListener('input', function () {
+          State.update('data', { addressMode: 'manual', manualAddress: addrInput.value });
+        });
+      }
+
+      const lookupBtn = document.getElementById('hm-lookup-addr');
+      if (lookupBtn) {
+        lookupBtn.addEventListener('click', async function () {
+          const lat = Number(document.getElementById('hm-lat').value);
+          const lng = Number(document.getElementById('hm-lng').value);
+          lookupBtn.textContent = 'Đang tìm...';
+          const addr = await Sensors.reverseGeocode(lat, lng);
+          if (addr) {
+            State.update('data', { addressMode: 'manual', manualAddress: addr });
+            renderBody();
+          } else {
+            lookupBtn.textContent = 'Tra từ tọa độ';
+          }
+        });
+      }
+
+      const hMode = document.getElementById('hm-heading-mode');
+      const hVal = document.getElementById('hm-heading');
+      if (hMode) hMode.addEventListener('change', function () { State.update('data', { headingMode: hMode.value }); });
+      if (hVal) hVal.addEventListener('change', function () { State.update('data', { headingMode: 'manual', manualHeading: Number(hVal.value) }); });
+    } else if (activeTab === 'presets') {
+      const saveBtn = document.getElementById('hm-save-preset');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          const nameInput = document.getElementById('hm-preset-name');
+          const name = (nameInput.value || '').trim();
+          if (!name) return;
+          const d = State.get().data;
+          const eff = Sensors.getEffectiveData();
+          const list = State.loadPresets();
+          list.unshift({
+            id: 'p_' + Date.now(),
+            name: name,
+            lat: eff.lat,
+            lng: eff.lng,
+            alt: eff.alt || 10,
+            address: d.addressMode === 'manual' ? d.manualAddress : eff.address,
+            note: d.note,
+            projectTitle: d.projectTitle
+          });
+          State.savePresets(list);
+          renderBody();
+        });
+      }
+
+      body.querySelectorAll('[data-apply-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const list = State.loadPresets();
+          const found = list.find(function (p) { return p.id === btn.dataset.applyPreset; });
+          if (!found) return;
+          State.update('data', {
+            locationMode: 'manual',
+            manualLat: found.lat,
+            manualLng: found.lng,
+            manualAlt: found.alt,
+            addressMode: 'manual',
+            manualAddress: found.address,
+            note: found.note || '',
+            projectTitle: found.projectTitle || ''
+          });
+          if (global.TimeMark.App) global.TimeMark.App.toast('Đã áp dụng hồ sơ: ' + found.name);
+        });
+      });
+
+      body.querySelectorAll('[data-del-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const list = State.loadPresets().filter(function (p) { return p.id !== btn.dataset.delPreset; });
+          State.savePresets(list);
+          renderBody();
+        });
+      });
+    } else if (activeTab === 'statusbar') {
+      const bindCheck = function (id, key) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', function () {
+          const patch = {};
+          patch[key] = el.checked;
+          State.update('statusBar', patch);
+        });
+      };
+      bindCheck('sb-sync-time', 'syncTimeWithOverride');
+      bindCheck('sb-real-bat', 'useRealBattery');
+      bindCheck('sb-force-chg', 'forceCharging');
+      bindCheck('sb-vibrate', 'showVibrateIcon');
+      bindCheck('sb-wifi-on', 'wifiEnabled');
+
+      const batRange = document.getElementById('sb-fallback-bat');
+      if (batRange) {
+        batRange.addEventListener('input', function () {
+          document.getElementById('sb-bat-val').textContent = batRange.value;
+          State.update('statusBar', { fallbackBattery: Number(batRange.value) });
+        });
+      }
+
+      const simCount = document.getElementById('sb-sim-count');
+      if (simCount) simCount.addEventListener('change', function () { State.update('statusBar', { simCount: Number(simCount.value) }); });
+
+      const netLabel = document.getElementById('sb-net-label');
+      if (netLabel) netLabel.addEventListener('change', function () { State.update('statusBar', { networkLabel: netLabel.value }); });
+
+      const sim1 = document.getElementById('sb-sim1');
+      if (sim1) sim1.addEventListener('change', function () { State.update('statusBar', { sim1Bars: Number(sim1.value) }); });
+
+      const sim2 = document.getElementById('sb-sim2');
+      if (sim2) sim2.addEventListener('change', function () { State.update('statusBar', { sim2Bars: Number(sim2.value) }); });
+
+      const wifiLvl = document.getElementById('sb-wifi-lvl');
+      if (wifiLvl) wifiLvl.addEventListener('change', function () { State.update('statusBar', { wifiLevel: Number(wifiLvl.value) }); });
+    }
+  }
+
+  function renderBody() {
+    const body = document.getElementById('hidden-menu-body');
+    if (!body) return;
+    if (activeTab === 'override') body.innerHTML = renderOverrideTab();
+    else if (activeTab === 'presets') body.innerHTML = renderPresetsTab();
+    else body.innerHTML = renderStatusBarTab();
+    bindTabEvents();
+  }
+
+  function initTabs() {
+    document.querySelectorAll('#sheet-hidden-menu .htab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        activeTab = tab.dataset.htab;
+        document.querySelectorAll('#sheet-hidden-menu .htab').forEach(function (t) {
+          t.classList.toggle('active', t === tab);
+        });
+        renderBody();
+      });
+    });
+  }
+
+  global.TimeMark = global.TimeMark || {};
+  global.TimeMark.HiddenMenu = {
+    init: initTabs,
+    open: function () {
+      lastOpenedAt = Date.now();
+      renderBody();
+      document.getElementById('sheet-hidden-menu').classList.remove('hidden');
+    },
+    canCloseFromBackdrop: function () {
+      return Date.now() - lastOpenedAt > 350;
+    }
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  const State = global.TimeMark.State;
+  const Camera = global.TimeMark.Camera;
+  const Sensors = global.TimeMark.Sensors;
+  const StatusBar = global.TimeMark.StatusBar;
+  const Watermark = global.TimeMark.Watermark;
+  const Gallery = global.TimeMark.Gallery;
+  const HiddenMenu = global.TimeMark.HiddenMenu;
+
+  let toastTimer = null;
+  let isCapturing = false;
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.add('hidden');
+    }, 2400);
+  }
+
+  function syncWatermarkSheetUI() {
+    const wm = State.get().watermark;
+    const d = State.get().data;
+
+    document.querySelectorAll('#wm-template-chips .chip').forEach(function (c) {
+      c.classList.toggle('active', c.dataset.tpl === wm.templateId);
+    });
+    document.querySelectorAll('#wm-pos-chips .chip').forEach(function (c) {
+      c.classList.toggle('active', c.dataset.pos === wm.position);
+    });
+
+    document.getElementById('wm-date-format').value = wm.dateFormat;
+    document.getElementById('wm-coord-format').value = wm.coordFormat;
+    document.getElementById('wm-show-minimap').checked = wm.showMiniMap;
+    document.getElementById('wm-show-compass').checked = wm.showCompass;
+    document.getElementById('wm-show-altitude').checked = wm.showAltitude;
+    document.getElementById('wm-font-scale').value = String(wm.fontScale);
+    document.getElementById('wm-font-scale-val').textContent = wm.fontScale.toFixed(2);
+    document.getElementById('wm-bg-opacity').value = String(wm.bgOpacity);
+    document.getElementById('wm-bg-opacity-val').textContent = String(Math.round(wm.bgOpacity * 100));
+    document.getElementById('wm-project-title').value = d.projectTitle || '';
+    document.getElementById('wm-note').value = d.note || '';
+  }
+
+  function bindWatermarkSheet() {
+    document.querySelectorAll('#wm-template-chips .chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        State.update('watermark', { templateId: c.dataset.tpl });
+        syncWatermarkSheetUI();
+      });
+    });
+
+    document.querySelectorAll('#wm-pos-chips .chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        State.update('watermark', { position: c.dataset.pos });
+        syncWatermarkSheetUI();
+      });
+    });
+
+    document.getElementById('wm-date-format').addEventListener('change', function (e) {
+      State.update('watermark', { dateFormat: e.target.value });
+    });
+    document.getElementById('wm-coord-format').addEventListener('change', function (e) {
+      State.update('watermark', { coordFormat: e.target.value });
+    });
+    document.getElementById('wm-show-minimap').addEventListener('change', function (e) {
+      State.update('watermark', { showMiniMap: e.target.checked });
+    });
+    document.getElementById('wm-show-compass').addEventListener('change', function (e) {
+      State.update('watermark', { showCompass: e.target.checked });
+    });
+    document.getElementById('wm-show-altitude').addEventListener('change', function (e) {
+      State.update('watermark', { showAltitude: e.target.checked });
+    });
+
+    document.getElementById('wm-font-scale').addEventListener('input', function (e) {
+      State.update('watermark', { fontScale: Number(e.target.value) });
+      document.getElementById('wm-font-scale-val').textContent = Number(e.target.value).toFixed(2);
+    });
+    document.getElementById('wm-bg-opacity').addEventListener('input', function (e) {
+      State.update('watermark', { bgOpacity: Number(e.target.value) });
+      document.getElementById('wm-bg-opacity-val').textContent = String(Math.round(Number(e.target.value) * 100));
+    });
+
+    document.getElementById('wm-project-title').addEventListener('input', function (e) {
+      State.update('data', { projectTitle: e.target.value });
+    });
+    document.getElementById('wm-note').addEventListener('input', function (e) {
+      State.update('data', { note: e.target.value });
+    });
+
+    const logoInput = document.getElementById('input-logo-file');
+    document.getElementById('btn-upload-logo').addEventListener('click', function () {
+      logoInput.click();
+    });
+    logoInput.addEventListener('change', function () {
+      const file = logoInput.files && logoInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        State.update('watermark', { logoDataUrl: reader.result });
+        toast('Đã cập nhật Logo');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-clear-logo').addEventListener('click', function () {
+      State.update('watermark', { logoDataUrl: null });
+      toast('Đã xóa Logo');
+    });
+  }
+
+  async function runCountdown(seconds) {
+    if (!seconds || seconds <= 0) return;
+    const el = document.getElementById('timer-countdown');
+    el.classList.remove('hidden');
+    for (let i = seconds; i > 0; i--) {
+      el.textContent = String(i);
+      await new Promise(function (r) { setTimeout(r, 1000); });
+    }
+    el.classList.add('hidden');
+  }
+
+  async function capturePhoto() {
+    if (isCapturing) return;
+    isCapturing = true;
+    try {
+      const cam = State.get().camera;
+      if (cam.mode === 'camera' && cam.timer > 0) {
+        await runCountdown(cam.timer);
+      }
+
+      const flashEl = document.getElementById('shutter-flash');
+      flashEl.classList.add('active');
+      setTimeout(function () { flashEl.classList.remove('active'); }, 140);
+
+      const isVideo = cam.mode === 'camera';
+      const sourceEl = isVideo
+        ? document.getElementById('camera-video')
+        : document.getElementById('imported-photo-preview');
+
+      if (!isVideo && (!sourceEl.src || sourceEl.classList.contains('hidden'))) {
+        toast('Vui lòng chọn ảnh trước khi đóng dấu');
+        return;
+      }
+
+      const result = await Watermark.renderStampedJpeg(sourceEl, isVideo);
+      await Gallery.savePhoto(result);
+      await Gallery.refreshThumb();
+      Gallery.triggerDownload(result.blob, 'TimeMark_' + Date.now() + '.jpg');
+      toast('Đã lưu ảnh TimeMark (.jpg)');
+    } catch (err) {
+      toast('Lỗi chụp ảnh: ' + (err.message || 'Không xác định'));
+    } finally {
+      isCapturing = false;
+    }
+  }
+
+  function bindGlobalEvents() {
+    document.getElementById('btn-flash').addEventListener('click', Camera.toggleFlash);
+    document.getElementById('btn-timer').addEventListener('click', Camera.cycleTimer);
+    document.getElementById('btn-ratio').addEventListener('click', Camera.cycleRatio);
+    document.getElementById('btn-grid').addEventListener('click', Camera.toggleGrid);
+    document.getElementById('btn-switch-cam').addEventListener('click', Camera.switchCamera);
+    document.getElementById('btn-shutter').addEventListener('click', capturePhoto);
+    document.getElementById('btn-gallery').addEventListener('click', Gallery.openModal);
+    document.getElementById('btn-retry-cam').addEventListener('click', Camera.start);
+
+    document.getElementById('btn-wm-settings').addEventListener('click', function () {
+      syncWatermarkSheetUI();
+      document.getElementById('sheet-wm-settings').classList.remove('hidden');
+    });
+
+    document.getElementById('zoom-slider').addEventListener('input', function (e) {
+      Camera.applyZoom(Number(e.target.value));
+    });
+    document.querySelectorAll('#zoom-bar .zoom-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        Camera.applyZoom(Number(chip.dataset.zoom));
+      });
+    });
+
+    const importInput = document.getElementById('input-import-photo');
+    document.getElementById('mode-camera').addEventListener('click', function () {
+      Camera.setMode('camera');
+    });
+    document.getElementById('mode-import').addEventListener('click', function () {
+      Camera.setMode('import');
+      importInput.click();
+    });
+    document.getElementById('btn-fallback-import').addEventListener('click', function () {
+      Camera.setMode('import');
+      importInput.click();
+    });
+
+    importInput.addEventListener('change', function () {
+      const file = importInput.files && importInput.files[0];
+      if (!file) return;
+      const preview = document.getElementById('imported-photo-preview');
+      const url = URL.createObjectURL(file);
+      preview.onload = function () {
+        preview.classList.remove('hidden');
+      };
+      preview.src = url;
+    });
+
+    document.querySelectorAll('[data-close]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        if (
+          el.dataset.close === 'sheet-hidden-menu' &&
+          el.classList.contains('sheet-backdrop') &&
+          HiddenMenu.canCloseFromBackdrop &&
+          !HiddenMenu.canCloseFromBackdrop()
+        ) {
+          return;
+        }
+        const target = document.getElementById(el.dataset.close);
+        if (target) target.classList.add('hidden');
+      });
+    });
+  }
+
+  function init() {
+    StatusBar.init();
+    HiddenMenu.init();
+    Sensors.init();
+    Camera.syncUI();
+    Camera.start();
+    Gallery.refreshThumb();
+
+    bindWatermarkSheet();
+    bindGlobalEvents();
+    Watermark.renderPreview();
+
+    State.subscribe(function () {
+      StatusBar.render();
+      Watermark.renderPreview();
+    });
+
+    setInterval(function () {
+      StatusBar.render();
+      Watermark.renderPreview();
+    }, 1000);
+  }
+
+  global.TimeMark = global.TimeMark || {};
+  global.TimeMark.App = {
+    toast: toast
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})(window);
+
+  </script>
+</body>
+</html>

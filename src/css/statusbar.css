@@ -1,0 +1,114 @@
+.oneui-statusbar {
+  position: relative;
+  z-index: 50;
+  flex-shrink: 0;
+  height: var(--sb-height);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #000000;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.sb-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sb-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 4px 6px 4px 0;
+  cursor: default;
+  touch-action: manipulation;
+}
+
+.sb-notif-area {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  opacity: 0.9;
+}
+
+.sb-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sb-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 15px;
+}
+
+.sb-net-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-right: 1px;
+}
+
+/* Samsung One UI 8.0 / 8.5 Pill Battery */
+.sb-battery-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 15px;
+  padding: 0 5px;
+  border-radius: 7.5px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-battery-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-radius: 7.5px 0 0 7.5px;
+  transition: width 0.3s ease;
+}
+
+.sb-battery-pill.is-full .sb-battery-fill {
+  border-radius: 7.5px;
+}
+
+.sb-battery-pill.is-charging .sb-battery-fill {
+  background: #4ade80;
+}
+
+.sb-battery-pill.is-low .sb-battery-fill {
+  background: #ef4444;
+}
+
+.sb-battery-text {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5px;
+  color: #ffffff;
+  mix-blend-mode: difference;
+  line-height: 1;
+}
+
+.sb-bolt {
+  width: 8px;
+  height: 10px;
+  fill: currentColor;
+}
